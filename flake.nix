@@ -141,6 +141,16 @@
         };
       };
 
+      nixosConfigurations.nas = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        modules = [
+          ./hosts/nas/configuration.nix
+        ];
+        specialArgs = {
+          inherit inputs;
+        };
+      };
+
       deploy.nodes = {
         sines = {
           hostname = "sines.dvcorreia.loc";
@@ -168,6 +178,16 @@
             user = "root";
             sshUser = "root";
             path = deploy-rs.lib.aarch64-linux.activate.nixos self.nixosConfigurations.rpi3b-home;
+          };
+        };
+
+        nas = {
+          hostname = "nas.dvcorreia.loc";
+          remoteBuild = true;
+          profiles.system = {
+            user = "root";
+            sshUser = "root";
+            path = deploy-rs.lib.x86_64-linux.activate.nixos self.nixosConfigurations.nas;
           };
         };
       };
