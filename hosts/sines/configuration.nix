@@ -7,6 +7,7 @@
 {
   imports = [
     ./hardware-configuration.nix
+    ./anubis.nix
     ./disko.nix
     ./acme.nix
     ./mailserver.nix
