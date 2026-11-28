@@ -26,6 +26,11 @@ locals {
         proxied     = true
         description = "Open WebUI"
       }
+      git = {
+        proxied     = false # ssh push needs to reach the server directly
+        ttl         = 3600
+        description = "cgit and git over ssh"
+      }
       mail = {
         proxied     = false
         ttl         = 3600

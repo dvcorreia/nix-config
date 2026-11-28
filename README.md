@@ -113,6 +113,17 @@ Builds are offloaded from the Mac to `proart-7950x` (which emulates
 `aarch64-linux` via `boot.binfmt`), falling back to the Mac's local
 `nix.linux-builder`. The Pi itself should never build anything.
 
+### Git hosting (sines)
+
+Create a new bare repo:
+
+```bash
+ssh root@git.dvcorreia.com sudo -u git git init --bare -b main /var/lib/git/myrepo.git
+```
+
+Then clone/push via SSH: `git clone git@git.dvcorreia.com:myrepo.git`.
+Anonymous read-only clones work over `https://git.dvcorreia.com/myrepo.git`.
+
 ## References
 
 A set of other configurations that have inspired me:
