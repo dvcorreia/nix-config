@@ -18,6 +18,10 @@ in
     dvcorreia
     keys.rpi3b-home
   ];
+  "rpi3b-home-wifi.age".publicKeys = [
+    dvcorreia
+    keys.rpi3b-home
+  ];
   "ups-passwd.age".publicKeys = [
     dvcorreia
     keys.proart-7950x

@@ -20,6 +20,19 @@
   networking = {
     hostName = "rpi3b-home";
     useDHCP = lib.mkDefault true;
+    wireless = {
+      enable = true;
+      secretsFile = config.age.secrets.rpi3b-home-wifi.path;
+      networks = {
+        "O Garfo".pskRaw = "ext:psk";
+      };
+    };
+  };
+
+  # owned by the wpa_supplicant user so its unprivileged service can read it
+  age.secrets.rpi3b-home-wifi = {
+    file = ../../secrets/rpi3b-home-wifi.age;
+    owner = "wpa_supplicant";
   };
 
   hardware.enableRedistributableFirmware = true;
