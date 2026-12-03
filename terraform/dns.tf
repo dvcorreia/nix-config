@@ -46,7 +46,7 @@ module "dvcorreia_com_dns" {
   domain     = "dvcorreia.com"
   zone_id    = data.cloudflare_zone.dvcorreia_com.id
   ipv4       = hcloud_primary_ip.sines_primary_ip.ip_address
-  ipv6       = hcloud_primary_ip.sines_primary_ipv6.ip_address
+  ipv6       = hcloud_server.sines.ipv6_address
   subdomains = local.dvcorreia_com.subdomains
 }
 

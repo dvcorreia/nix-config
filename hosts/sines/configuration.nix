@@ -26,6 +26,20 @@
 
   networking.hostName = "sines";
 
+  # Hetzner Cloud has no IPv6 autoconfiguration
+  # https://github.com/nix-community/srvos/issues/586
+  networking.interfaces.enp1s0.ipv6.addresses = [
+    {
+      address = "2a01:4f9:c013:bba::1";
+      prefixLength = 64;
+    }
+  ];
+
+  networking.defaultGateway6 = {
+    address = "fe80::1";
+    interface = "enp1s0";
+  };
+
   # List packages installed in system profile. To search, run:
   # $ nix search wget
   environment.systemPackages = with pkgs; [
