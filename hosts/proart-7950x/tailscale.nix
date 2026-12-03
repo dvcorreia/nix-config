@@ -2,7 +2,6 @@
   config,
   inputs,
   lib,
-  pkgs,
   ...
 }:
 
@@ -28,14 +27,9 @@ in
   networking.firewall.trustedInterfaces = [ "tailscale0" ];
 
   # enable udp gro forwarding for better tailscale exit node throughput
-  services.networkd-dispatcher = lib.mkIf config.services.tailscale.enable {
-    enable = true;
-    rules."50-tailscale" = {
-      onState = [ "routable" ];
-      script = ''
-        NETDEV=$(ip -o route get 8.8.8.8 | cut -f 5 -d " ")
-        ${pkgs.ethtool}/bin/ethtool -K "$NETDEV" rx-udp-gro-forwarding on rx-gro-list off
-      '';
-    };
+  # merged into the eno1 .link that wakeOnLan already generates
+  systemd.network.links."40-eno1".linkConfig = lib.mkIf config.services.tailscale.enable {
+    GenericReceiveOffloadUDPForwarding = true;
+    GenericReceiveOffloadList = false;
   };
 }

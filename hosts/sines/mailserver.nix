@@ -19,7 +19,7 @@
 
     x509.useACMEHost = config.mailserver.fqdn;
 
-    enableSubmission = true;
+    listeners.submission.enable = true;
 
     fullTextSearch = {
       enable = true;
@@ -46,15 +46,19 @@
     };
   };
 
-  # kresd bypasses tailscale MagicDNS, so forward tailnet names to tailscale
-  services.kresd.extraConfig = ''
-    policy.add(
-      policy.suffix(
-        policy.STUB({ "100.100.100.100" }),
-        policy.todnames({ "${config.services.headscale.settings.dns.base_domain}" })
-      )
-    )
-  '';
+  # mailserver needs a local dnssec-validating resolver
+  services.knot-resolver = {
+    enable = true;
+
+    # bypasses tailscale MagicDNS, so forward tailnet names to tailscale
+    settings.forward = [
+      {
+        subtree = config.services.headscale.settings.dns.base_domain;
+        servers = [ "100.100.100.100" ];
+        options.dnssec = false;
+      }
+    ];
+  };
 
   services.nginx.virtualHosts.${config.mailserver.fqdn} = {
     enableACME = true;

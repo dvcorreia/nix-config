@@ -31,11 +31,14 @@
   services.avahi = {
     enable = true;
     nssmdns4 = true;
-    publish = {
-      enable = true;
-      addresses = true;
+    settings.publish = {
+      disable-publishing = false;
+      publish-addresses = true;
     };
   };
+
+  # zfs is only pulled in by the sd-image profile
+  boot.zfs.forceImportRoot = false;
 
   environment.systemPackages = with pkgs; [
     git
