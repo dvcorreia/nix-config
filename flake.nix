@@ -186,9 +186,7 @@
             }
           );
           testChecks = import ./tests { inherit nixpkgsFor inputs; };
-          deployChecks = builtins.mapAttrs (
-            system: deployLib: deployLib.deployChecks self.deploy
-          ) deploy-rs.lib;
+          deployChecks = forAllSystems (system: deploy-rs.lib.${system}.deployChecks self.deploy);
         in
         nixpkgs.lib.recursiveUpdate deployChecks testChecks;
 
