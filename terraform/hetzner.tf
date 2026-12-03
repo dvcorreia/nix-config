@@ -34,7 +34,7 @@ resource "hcloud_rdns" "sines_ipv4" {
 
 resource "hcloud_rdns" "sines_ipv6" {
   primary_ip_id = hcloud_primary_ip.sines_primary_ipv6.id
-  ip_address    = hcloud_primary_ip.sines_primary_ipv6.ip_address
+  ip_address    = hcloud_server.sines.ipv6_address
   dns_ptr       = "mail.dvcorreia.com"
 }
 
