@@ -5,6 +5,7 @@
     enable = true;
     user = "dvcorreia";
     group = "users";
+    openFirewall = true;
 
     hardwareAcceleration = {
       enable = true;

@@ -13,6 +13,8 @@
     ./storage.nix
     ./jellyfin.nix
     ./arr.nix
+    ./qbittorrent.nix
+    ./arr.nix
     ./tailscale.nix
     ./prometheus.nix
     ../../modules/nix.nix
