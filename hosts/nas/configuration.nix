@@ -11,6 +11,8 @@
     ./hardware-configuration.nix
     ./disko.nix
     ./storage.nix
+    ./jellyfin.nix
+    ./arr.nix
     ./tailscale.nix
     ./prometheus.nix
     ../../modules/nix.nix
