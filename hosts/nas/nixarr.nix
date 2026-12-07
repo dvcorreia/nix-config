@@ -1,4 +1,4 @@
-{ inputs, pkgs, ... }:
+{ config, inputs, pkgs, ... }:
 
 let
   # nixarr serves the qui webui on webuiPort; qBittorrent itself listens on qui.internalPort
@@ -7,7 +7,7 @@ let
     implementation = "QBittorrent";
     fields = {
       host = "localhost";
-      port = 8085;
+      port = config.nixarr.qbittorrent.qui.internalPort;
     };
   };
 in
