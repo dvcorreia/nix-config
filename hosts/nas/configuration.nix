@@ -32,6 +32,15 @@
     useDHCP = lib.mkDefault true;
   };
 
+  services.avahi = {
+    enable = true;
+    nssmdns4 = true;
+    settings.publish = {
+      disable-publishing = false;
+      publish-addresses = true;
+    };
+  };
+
   services.smartd.enable = true;
 
   zramSwap.enable = true;
