@@ -56,6 +56,7 @@
       root.openssh.authorizedKeys.keys = with sshKeys; [
         dvcorreia
         yubikey1-ed25519-sk
+        work-laptop
       ];
 
       dvcorreia = {
@@ -65,6 +66,7 @@
         openssh.authorizedKeys.keys = with sshKeys; [
           dvcorreia
           yubikey1-ed25519-sk
+          work-laptop
         ];
       };
     };
