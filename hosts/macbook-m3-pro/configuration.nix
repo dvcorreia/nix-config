@@ -26,6 +26,7 @@ in
     openssh.authorizedKeys.keys = [
       sshKeys.dvcorreia
       sshKeys.yubikey1-ed25519-sk
+      sshKeys.work-laptop
     ];
   };
 
