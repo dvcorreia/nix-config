@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, pkgs, ... }:
 {
   age.secrets.grafana-secret-key = {
     file = ../../secrets/grafana-secret-key.age;
@@ -14,6 +14,9 @@
 
   services.grafana = {
     enable = true;
+
+    declarativePlugins = with pkgs.grafanaPlugins; [ prometheus ];
+
     settings = {
       analytics.reporting_enabled = false;
 
