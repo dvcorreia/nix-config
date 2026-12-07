@@ -1,0 +1,89 @@
+{ inputs, pkgs, ... }:
+
+let
+  qbittorrentClient = {
+    name = "qBittorrent";
+    implementation = "QBittorrent";
+    fields = {
+      host = "localhost";
+      port = 8080;
+    };
+  };
+in
+{
+  imports = [ inputs.nixarr.nixosModules.default ];
+
+  nixarr = {
+    enable = true;
+    mediaDir = "/mnt/storage/media";
+    stateDir = "/var/lib/nixarr";
+
+    jellyfin = {
+      enable = true;
+      openFirewall = true;
+      # keep existing state (/var/lib/jellyfin)
+      stateDir = "/var/lib/jellyfin";
+    };
+
+    sonarr = {
+      enable = true;
+      openFirewall = true;
+      settings-sync.downloadClients = [ qbittorrentClient ];
+    };
+
+    radarr = {
+      enable = true;
+      openFirewall = true;
+      settings-sync.downloadClients = [ qbittorrentClient ];
+    };
+
+    bazarr = {
+      enable = true;
+      openFirewall = true;
+      settings-sync = {
+        sonarr.enable = true;
+        radarr.enable = true;
+      };
+    };
+
+    prowlarr = {
+      enable = true;
+      openFirewall = true;
+      settings-sync.enable-nixarr-apps = true;
+    };
+
+    seerr = {
+      enable = true;
+      openFirewall = true;
+    };
+
+    qbittorrent = {
+      enable = true;
+      openFirewall = true;
+      webuiPort = 8080;
+    };
+  };
+
+  services.jellyfin.hardwareAcceleration = {
+    enable = true;
+    type = "vaapi";
+    device = "/dev/dri/renderD128";
+  };
+
+  hardware.graphics = {
+    enable = true;
+    extraPackages = with pkgs; [
+      intel-media-driver
+      libva-vdpau-driver
+      libvdpau-va-gl
+    ];
+  };
+
+  # cloudflare bypass for indexers
+  services.flaresolverr.enable = true;
+
+  # no login from LAN, required for settings-sync API access
+  services.sonarr.settings.auth.required = "DisabledForLocalAddresses";
+  services.radarr.settings.auth.required = "DisabledForLocalAddresses";
+  services.prowlarr.settings.auth.required = "DisabledForLocalAddresses";
+}

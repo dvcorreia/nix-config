@@ -11,10 +11,7 @@
     ./hardware-configuration.nix
     ./disko.nix
     ./storage.nix
-    ./jellyfin.nix
-    ./arr.nix
-    ./qbittorrent.nix
-    ./arr.nix
+    ./nixarr.nix
     ./tailscale.nix
     ./prometheus.nix
     ../../modules/nix.nix
