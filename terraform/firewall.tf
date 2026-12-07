@@ -15,8 +15,8 @@ resource "cloudflare_access_rule" "sines_server_ipv6_whitelist" {
   notes   = "Allow sines server IPv6 to bypass Bot Fight Mode"
 
   configuration = {
-    target = "ip"
-    value  = hcloud_server.sines.ipv6_address
+    target = "ip_range"
+    value  = hcloud_server.sines.ipv6_network
   }
 
   mode = "whitelist"
