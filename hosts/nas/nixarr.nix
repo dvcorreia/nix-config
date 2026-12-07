@@ -21,8 +21,6 @@ in
     jellyfin = {
       enable = true;
       openFirewall = true;
-      # keep existing state (/var/lib/jellyfin)
-      stateDir = "/var/lib/jellyfin";
     };
 
     sonarr = {
