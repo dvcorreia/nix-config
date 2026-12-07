@@ -9,3 +9,15 @@ resource "cloudflare_access_rule" "sines_server_whitelist" {
 
   mode = "whitelist"
 }
+
+resource "cloudflare_access_rule" "sines_server_ipv6_whitelist" {
+  zone_id = data.cloudflare_zone.dvcorreia_com.id
+  notes   = "Allow sines server IPv6 to bypass Bot Fight Mode"
+
+  configuration = {
+    target = "ip"
+    value  = hcloud_server.sines.ipv6_address
+  }
+
+  mode = "whitelist"
+}
