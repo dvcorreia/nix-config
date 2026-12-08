@@ -3,6 +3,13 @@
 let
   disks = [ "disk1" ];
   mounts = map (label: "/mnt/${label}") disks;
+
+  # data only, nothing stored on the pool should ever run
+  dataOnly = [
+    "nosuid"
+    "nodev"
+    "noexec"
+  ];
 in
 {
   # provides mount.mergerfs
@@ -18,7 +25,8 @@ in
       options = [
         "noatime"
         "nofail"
-      ];
+      ]
+      ++ dataOnly;
     })
     // {
       "/mnt/storage" = {
@@ -39,7 +47,8 @@ in
           "branches-mount-timeout-fail=true"
           "x-systemd.mount-timeout=45s"
           "fsname=mergerfs"
-        ];
+        ]
+        ++ dataOnly;
       };
     };
 }
