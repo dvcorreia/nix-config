@@ -89,7 +89,11 @@ in
       enable = true;
       # let tailscale clients use the web UI
       extraAllowedIps = [ "100.64.*" ];
-      extraSettings.rpc-host-whitelist = "nas,nas.*";
+      extraSettings = {
+        rpc-host-whitelist = "nas,nas.*";
+        # the sandbox mounts .incomplete separately, moving out of it would copy every download
+        incomplete-dir-enabled = false;
+      };
     };
   };
 
