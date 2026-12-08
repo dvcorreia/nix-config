@@ -9,6 +9,8 @@
 let
   cfg = config.nixarr;
 
+  allowedHosts = "nas.dvcorreia.loc,nas";
+
   # nixarr ships bazarr without any sandboxing
   sandbox = {
     CapabilityBoundingSet = "";
@@ -119,6 +121,11 @@ in
   services.sonarr.settings.auth.required = "DisabledForLocalAddresses";
   services.radarr.settings.auth.required = "DisabledForLocalAddresses";
   services.prowlarr.settings.auth.required = "DisabledForLocalAddresses";
+
+  # hostnames the UIs answer to, loopback always works
+  services.sonarr.settings.server.allowedHosts = allowedHosts;
+  services.radarr.settings.server.allowedHosts = allowedHosts;
+  services.prowlarr.settings.server.allowedHosts = allowedHosts;
 
   systemd.services = lib.mkMerge [
     # never fall back to the boot disk when the pool is missing
