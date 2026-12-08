@@ -8,6 +8,9 @@ in
   # provides mount.mergerfs
   system.fsPackages = [ pkgs.mergerfs ];
 
+  # tmpfiles refuses to manage dirs below a pool root owned by a regular user
+  systemd.tmpfiles.rules = [ "d /mnt/storage 0755 root root -" ];
+
   fileSystems =
     lib.genAttrs mounts (mount: {
       label = baseNameOf mount;
@@ -25,6 +28,8 @@ in
         depends = mounts;
         options = [
           "nofail"
+          # nofail drops the ordering, tmpfiles must still run after the pool is mounted
+          "x-systemd.before=local-fs.target"
           "cache.files=off"
           "category.create=pfrd"
           "func.getattr=newest"
