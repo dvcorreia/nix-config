@@ -1,11 +1,14 @@
 {
   config,
   inputs,
+  lib,
   pkgs,
   ...
 }:
 
 let
+  cfg = config.nixarr;
+
   # nixarr serves the qui webui on webuiPort; qBittorrent itself listens on qui.internalPort
   qbittorrentClient = {
     name = "qBittorrent";
@@ -14,6 +17,40 @@ let
       host = "localhost";
       port = config.nixarr.qbittorrent.qui.internalPort;
     };
+  };
+
+  # nixarr ships qui and bazarr without any sandboxing
+  sandbox = {
+    CapabilityBoundingSet = "";
+    LockPersonality = true;
+    NoNewPrivileges = true;
+    PrivateDevices = true;
+    PrivateTmp = true;
+    PrivateUsers = true;
+    ProtectClock = true;
+    ProtectControlGroups = true;
+    ProtectHome = true;
+    ProtectHostname = true;
+    ProtectKernelLogs = true;
+    ProtectKernelModules = true;
+    ProtectKernelTunables = true;
+    ProtectProc = "invisible";
+    ProtectSystem = "strict";
+    RemoveIPC = true;
+    RestrictAddressFamilies = [
+      "AF_INET"
+      "AF_INET6"
+      "AF_NETLINK"
+      "AF_UNIX"
+    ];
+    RestrictNamespaces = true;
+    RestrictRealtime = true;
+    RestrictSUIDSGID = true;
+    SystemCallArchitectures = "native";
+    SystemCallFilter = [
+      "@system-service"
+      "~@privileged"
+    ];
   };
 
   syncRetry = {
@@ -74,6 +111,8 @@ in
       enable = true;
       openFirewall = true;
       webuiPort = 8080;
+      # qui and the arrs reach it over loopback
+      extraConfig.Preferences."WebUI\\Address" = "127.0.0.1";
     };
   };
 
@@ -100,9 +139,46 @@ in
   services.radarr.settings.auth.required = "DisabledForLocalAddresses";
   services.prowlarr.settings.auth.required = "DisabledForLocalAddresses";
 
-  # the sync tests the download client, retry until qBittorrent is reachable
-  systemd.services = {
-    sonarr-sync-config = syncRetry;
-    radarr-sync-config = syncRetry;
-  };
+  systemd.services = lib.mkMerge [
+    # never fall back to the boot disk when the pool is missing
+    (lib.genAttrs
+      [
+        "qbittorrent"
+        "sonarr"
+        "radarr"
+        "bazarr"
+        "jellyfin"
+      ]
+      (_: {
+        unitConfig.RequiresMountsFor = [ cfg.mediaDir ];
+      })
+    )
+    {
+      # the only service talking to strangers: downloads only, library off limits
+      qbittorrent.serviceConfig = {
+        ReadOnlyPaths = [ cfg.mediaDir ];
+        ReadWritePaths = [ "${cfg.mediaDir}/qbittorrent" ];
+        # group writable, fs.protected_hardlinks only lets sonarr/radarr hardlink what they can write
+        UMask = "0002";
+      };
+
+      qui.serviceConfig = sandbox // {
+        ReadWritePaths = [ "${cfg.qbittorrent.stateDir}/qui" ];
+      };
+
+      bazarr.serviceConfig = sandbox // {
+        ReadWritePaths = [
+          cfg.bazarr.stateDir
+          "${cfg.mediaDir}/library"
+        ];
+      };
+
+      # parses untrusted media, only needs to read it
+      jellyfin.serviceConfig.ReadOnlyPaths = [ cfg.mediaDir ];
+
+      # the sync tests the download client, retry until qBittorrent is reachable
+      sonarr-sync-config = syncRetry;
+      radarr-sync-config = syncRetry;
+    }
+  ];
 }
