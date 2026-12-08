@@ -1,4 +1,9 @@
-{ config, inputs, pkgs, ... }:
+{
+  config,
+  inputs,
+  pkgs,
+  ...
+}:
 
 let
   # nixarr serves the qui webui on webuiPort; qBittorrent itself listens on qui.internalPort
@@ -8,6 +13,15 @@ let
     fields = {
       host = "localhost";
       port = config.nixarr.qbittorrent.qui.internalPort;
+    };
+  };
+
+  syncRetry = {
+    after = [ "qbittorrent.service" ];
+    wants = [ "qbittorrent.service" ];
+    serviceConfig = {
+      Restart = "on-failure";
+      RestartSec = 10;
     };
   };
 in
@@ -85,4 +99,10 @@ in
   services.sonarr.settings.auth.required = "DisabledForLocalAddresses";
   services.radarr.settings.auth.required = "DisabledForLocalAddresses";
   services.prowlarr.settings.auth.required = "DisabledForLocalAddresses";
+
+  # the sync tests the download client, retry until qBittorrent is reachable
+  systemd.services = {
+    sonarr-sync-config = syncRetry;
+    radarr-sync-config = syncRetry;
+  };
 }
