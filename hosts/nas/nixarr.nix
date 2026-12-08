@@ -9,17 +9,7 @@
 let
   cfg = config.nixarr;
 
-  # nixarr serves the qui webui on webuiPort; qBittorrent itself listens on qui.internalPort
-  qbittorrentClient = {
-    name = "qBittorrent";
-    implementation = "QBittorrent";
-    fields = {
-      host = "localhost";
-      port = config.nixarr.qbittorrent.qui.internalPort;
-    };
-  };
-
-  # nixarr ships qui and bazarr without any sandboxing
+  # nixarr ships bazarr without any sandboxing
   sandbox = {
     CapabilityBoundingSet = "";
     LockPersonality = true;
@@ -52,15 +42,6 @@ let
       "~@privileged"
     ];
   };
-
-  syncRetry = {
-    after = [ "qbittorrent.service" ];
-    wants = [ "qbittorrent.service" ];
-    serviceConfig = {
-      Restart = "on-failure";
-      RestartSec = 10;
-    };
-  };
 in
 {
   imports = [ inputs.nixarr.nixosModules.default ];
@@ -78,12 +59,12 @@ in
 
     sonarr = {
       enable = true;
-      settings-sync.downloadClients = [ qbittorrentClient ];
+      settings-sync.transmission.enable = true;
     };
 
     radarr = {
       enable = true;
-      settings-sync.downloadClients = [ qbittorrentClient ];
+      settings-sync.transmission.enable = true;
     };
 
     bazarr = {
@@ -104,11 +85,11 @@ in
       openFirewall = true;
     };
 
-    qbittorrent = {
+    transmission = {
       enable = true;
-      webuiPort = 8080;
-      # qui and the arrs reach it over loopback
-      extraConfig.Preferences."WebUI\\Address" = "127.0.0.1";
+      # let tailscale clients use the web UI
+      extraAllowedIps = [ "100.64.*" ];
+      extraSettings.rpc-host-whitelist = "nas,nas.*";
     };
   };
 
@@ -139,7 +120,7 @@ in
     # never fall back to the boot disk when the pool is missing
     (lib.genAttrs
       [
-        "qbittorrent"
+        "transmission"
         "sonarr"
         "radarr"
         "bazarr"
@@ -150,18 +131,6 @@ in
       })
     )
     {
-      # the only service talking to strangers: downloads only, library off limits
-      qbittorrent.serviceConfig = {
-        ReadOnlyPaths = [ cfg.mediaDir ];
-        ReadWritePaths = [ "${cfg.mediaDir}/qbittorrent" ];
-        # group writable, fs.protected_hardlinks only lets sonarr/radarr hardlink what they can write
-        UMask = "0002";
-      };
-
-      qui.serviceConfig = sandbox // {
-        ReadWritePaths = [ "${cfg.qbittorrent.stateDir}/qui" ];
-      };
-
       bazarr.serviceConfig = sandbox // {
         ReadWritePaths = [
           cfg.bazarr.stateDir
@@ -171,10 +140,6 @@ in
 
       # parses untrusted media, only needs to read it
       jellyfin.serviceConfig.ReadOnlyPaths = [ cfg.mediaDir ];
-
-      # the sync tests the download client, retry until qBittorrent is reachable
-      sonarr-sync-config = syncRetry;
-      radarr-sync-config = syncRetry;
     }
   ];
 }
