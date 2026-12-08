@@ -27,7 +27,7 @@ The NAS still boots, but the pool stays offline while the dead disk is listed.
    dev=/dev/disk/by-id/<ID-LINK>
    echo 'type=linux' | sfdisk --label gpt --wipe always --wipe-partitions always $dev
    udevadm settle
-   mkfs.ext4 -L disk2 -E root_owner=$(id -u dvcorreia):$(id -g dvcorreia) $dev-part1
+   mkfs.ext4 -L disk2 $dev-part1
    ```
 
 2. Append `"disk2"` to `disks` in [`storage.nix`](storage.nix).

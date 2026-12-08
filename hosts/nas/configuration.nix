@@ -11,6 +11,7 @@
     ./hardware-configuration.nix
     ./disko.nix
     ./storage.nix
+    ./nixarr.nix
     ./tailscale.nix
     ./prometheus.nix
     ../../modules/nix.nix
@@ -26,6 +27,15 @@
   networking = {
     hostName = "nas";
     useDHCP = lib.mkDefault true;
+  };
+
+  services.avahi = {
+    enable = true;
+    nssmdns4 = true;
+    settings.publish = {
+      disable-publishing = false;
+      publish-addresses = true;
+    };
   };
 
   services.smartd.enable = true;
