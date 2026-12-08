@@ -70,6 +70,7 @@ in
     mediaDir = "/mnt/storage/media";
     stateDir = "/var/lib/nixarr";
 
+    # only jellyfin and seerr are open on the LAN, the admin UIs are reached over tailscale
     jellyfin = {
       enable = true;
       openFirewall = true;
@@ -77,19 +78,16 @@ in
 
     sonarr = {
       enable = true;
-      openFirewall = true;
       settings-sync.downloadClients = [ qbittorrentClient ];
     };
 
     radarr = {
       enable = true;
-      openFirewall = true;
       settings-sync.downloadClients = [ qbittorrentClient ];
     };
 
     bazarr = {
       enable = true;
-      openFirewall = true;
       settings-sync = {
         sonarr.enable = true;
         radarr.enable = true;
@@ -98,7 +96,6 @@ in
 
     prowlarr = {
       enable = true;
-      openFirewall = true;
       settings-sync.enable-nixarr-apps = true;
     };
 
@@ -109,7 +106,6 @@ in
 
     qbittorrent = {
       enable = true;
-      openFirewall = true;
       webuiPort = 8080;
       # qui and the arrs reach it over loopback
       extraConfig.Preferences."WebUI\\Address" = "127.0.0.1";
