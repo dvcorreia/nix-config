@@ -43,4 +43,18 @@
 
   # parses untrusted media, only needs to read it
   systemd.services.jellyfin.serviceConfig.ReadOnlyPaths = [ config.nixarr.mediaDir ];
+
+  services.nginx.virtualHosts."jellyfin.nas.dvcorreia.com" = {
+    useACMEHost = "nas.dvcorreia.com";
+    forceSSL = true;
+    extraConfig = ''
+      client_max_body_size 20M;
+      add_header X-Content-Type-Options "nosniff";
+    '';
+    locations."/" = {
+      proxyPass = "http://127.0.0.1:${toString config.nixarr.jellyfin.port}";
+      proxyWebsockets = true;
+      extraConfig = "proxy_buffering off;";
+    };
+  };
 }
