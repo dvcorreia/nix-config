@@ -1,7 +1,16 @@
-{ config, pkgs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 let
   domain = "headscale.dvcorreia.com";
   tailnetDomain = "dvcorreia.loc";
+
+  inherit (inputs.self.nixosConfigurations) nas;
+  nasTailnetIp = "100.64.0.12"; # `tailscale ip -4` on nas
 in
 {
   age.secrets.headscale-oidc = {
@@ -24,6 +33,13 @@ in
         override_local_dns = true;
         base_domain = tailnetDomain;
         search_domains = [ tailnetDomain ];
+        extra_records = lib.optionals nas.config.services.jellyfin.enable [
+          {
+            name = "jellyfin.nas.dvcorreia.com";
+            type = "A";
+            value = nasTailnetIp;
+          }
+        ];
         nameservers.global = [
           "1.1.1.1"
           "1.0.0.1"
