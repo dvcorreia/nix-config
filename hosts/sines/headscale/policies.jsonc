@@ -1,10 +1,10 @@
 {
 	"acls": [
-		// Allow users to connect to their own devices
+		// Allow users to connect to any device
 		{
 			"action": "accept",
 			"src": ["autogroup:member"],
-			"dst": ["autogroup:self:*"]
+			"dst": ["*:*"]
 		},
 		// Allow exit node traffic (internet access via exit nodes)
 		{
@@ -19,11 +19,11 @@
 	},
 
 	"ssh": [
-		// Allow users to securely SSH into their own devices
+		// Allow users to securely SSH into any device
 		{
 			"action": "check",
 			"src": ["autogroup:member"],
-			"dst": ["autogroup:self"],
+			"dst": ["autogroup:member", "autogroup:tagged"],
 			"users": ["autogroup:nonroot", "root"]
 		}
 	]
