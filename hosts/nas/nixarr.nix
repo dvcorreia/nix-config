@@ -8,7 +8,18 @@
 let
   cfg = config.nixarr;
 
+  domain = "nas.dvcorreia.com";
   allowedHosts = "nas.dvcorreia.loc,nas";
+
+  # arr services exposed over https, only reachable via tailscale (see acme.nix)
+  exposedServices = {
+    sonarr = cfg.sonarr.port;
+    radarr = cfg.radarr.port;
+    bazarr = cfg.bazarr.port;
+    prowlarr = cfg.prowlarr.port;
+    seerr = cfg.seerr.port;
+    transmission = cfg.transmission.uiPort;
+  };
 
   # nixarr ships bazarr without any sandboxing
   sandbox = {
@@ -86,7 +97,7 @@ in
       # let tailscale clients use the web UI
       extraAllowedIps = [ "100.64.*" ];
       extraSettings = {
-        rpc-host-whitelist = "nas,nas.*";
+        rpc-host-whitelist = "nas,nas.*,transmission.${domain}";
         # the sandbox mounts .incomplete separately, moving out of it would copy every download
         incomplete-dir-enabled = false;
       };
@@ -102,9 +113,21 @@ in
   services.prowlarr.settings.auth.required = "DisabledForLocalAddresses";
 
   # hostnames the UIs answer to, loopback always works
-  services.sonarr.settings.server.allowedHosts = allowedHosts;
-  services.radarr.settings.server.allowedHosts = allowedHosts;
-  services.prowlarr.settings.server.allowedHosts = allowedHosts;
+  services.sonarr.settings.server.allowedHosts = "sonarr.${domain},${allowedHosts}";
+  services.radarr.settings.server.allowedHosts = "radarr.${domain},${allowedHosts}";
+  services.prowlarr.settings.server.allowedHosts = "prowlarr.${domain},${allowedHosts}";
+
+  services.nginx.virtualHosts = lib.mapAttrs' (
+    name: port:
+    lib.nameValuePair "${name}.${domain}" {
+      useACMEHost = domain;
+      forceSSL = true;
+      locations."/" = {
+        proxyPass = "http://127.0.0.1:${toString port}";
+        proxyWebsockets = true;
+      };
+    }
+  ) exposedServices;
 
   systemd.services = lib.mkMerge [
     # never fall back to the boot disk when the pool is missing

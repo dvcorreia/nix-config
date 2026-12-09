@@ -11,6 +11,25 @@ let
 
   inherit (inputs.self.nixosConfigurations) nas;
   nasTailnetIp = "100.64.0.12"; # `tailscale ip -4` on nas
+
+  extra_records =
+    let
+      record = name: {
+        name = "${name}.nas.dvcorreia.com";
+        type = "A";
+        value = nasTailnetIp;
+      };
+      arrServices = [
+        "bazarr"
+        "prowlarr"
+        "radarr"
+        "seerr"
+        "sonarr"
+        "transmission"
+      ];
+    in
+    lib.optionals nas.config.services.jellyfin.enable [ (record "jellyfin") ]
+    ++ map record (lib.filter (name: nas.config.nixarr.${name}.enable) arrServices);
 in
 {
   age.secrets.headscale-oidc = {
@@ -33,13 +52,7 @@ in
         override_local_dns = true;
         base_domain = tailnetDomain;
         search_domains = [ tailnetDomain ];
-        extra_records = lib.optionals nas.config.services.jellyfin.enable [
-          {
-            name = "jellyfin.nas.dvcorreia.com";
-            type = "A";
-            value = nasTailnetIp;
-          }
-        ];
+        inherit extra_records;
         nameservers.global = [
           "1.1.1.1"
           "1.0.0.1"
