@@ -12,6 +12,7 @@
     ./disko.nix
     ./storage.nix
     ./nixarr.nix
+    ./jellyfin.nix
     ./tailscale.nix
     ./prometheus.nix
     ../../modules/nix.nix

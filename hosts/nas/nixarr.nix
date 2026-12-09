@@ -2,7 +2,6 @@
   config,
   inputs,
   lib,
-  pkgs,
   ...
 }:
 
@@ -53,12 +52,6 @@ in
     mediaDir = "/mnt/storage/media";
     stateDir = "/var/lib/nixarr";
 
-    # only jellyfin and seerr are open on the LAN, the admin UIs are reached over tailscale
-    jellyfin = {
-      enable = true;
-      openFirewall = true;
-    };
-
     sonarr = {
       enable = true;
       settings-sync.transmission.enable = true;
@@ -82,6 +75,7 @@ in
       settings-sync.enable-nixarr-apps = true;
     };
 
+    # only jellyfin and seerr are open on the LAN, the admin UIs are reached over tailscale
     seerr = {
       enable = true;
       openFirewall = true;
@@ -97,41 +91,6 @@ in
         incomplete-dir-enabled = false;
       };
     };
-  };
-
-  services.jellyfin = {
-    # jellyfin rewrites encoding.xml on its own, without this the settings below are ignored
-    forceEncodingConfig = true;
-
-    hardwareAcceleration = {
-      enable = true;
-      type = "vaapi";
-      device = "/dev/dri/renderD128";
-    };
-
-    transcoding = {
-      enableHardwareEncoding = true;
-      # what vainfo reports for the UHD 620
-      hardwareDecodingCodecs = {
-        h264 = true;
-        hevc = true;
-        hevc10bit = true;
-        mpeg2 = true;
-        vc1 = true;
-        vp8 = true;
-        vp9 = true;
-      };
-    };
-  };
-
-  hardware.graphics = {
-    enable = true;
-    extraPackages = with pkgs; [
-      intel-media-driver
-      intel-compute-runtime-legacy1 # opencl, for hdr tone mapping
-      libva-vdpau-driver
-      libvdpau-va-gl
-    ];
   };
 
   # cloudflare bypass for indexers
@@ -168,9 +127,6 @@ in
           "${cfg.mediaDir}/library"
         ];
       };
-
-      # parses untrusted media, only needs to read it
-      jellyfin.serviceConfig.ReadOnlyPaths = [ cfg.mediaDir ];
     }
   ];
 }
