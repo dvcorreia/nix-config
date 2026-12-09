@@ -11,6 +11,7 @@
     ./hardware-configuration.nix
     ./disko.nix
     ./storage.nix
+    ./acme.nix
     ./nixarr.nix
     ./jellyfin.nix
     ./tailscale.nix

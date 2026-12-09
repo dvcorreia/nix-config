@@ -3,7 +3,10 @@ let
   inherit (keys) dvcorreia;
 in
 {
-  "cloudflare-dns-token.age".publicKeys = [ dvcorreia ];
+  "cloudflare-dns-token.age".publicKeys = [
+    dvcorreia
+    keys.nas
+  ];
   "hetzner-homelab-api-token.age".publicKeys = [ dvcorreia ];
   "opentofu-encryption-key.age".publicKeys = [ dvcorreia ];
   "proart-tailscale-preauth-key.age".publicKeys = [
