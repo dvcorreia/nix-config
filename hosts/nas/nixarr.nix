@@ -65,12 +65,18 @@ in
 
     sonarr = {
       enable = true;
-      settings-sync.transmission.enable = true;
+      settings-sync.transmission = {
+        enable = true;
+        config.fields.tvCategory = "sonarr";
+      };
     };
 
     radarr = {
       enable = true;
-      settings-sync.transmission.enable = true;
+      settings-sync.transmission = {
+        enable = true;
+        config.fields.movieCategory = "radarr";
+      };
     };
 
     bazarr = {
@@ -84,6 +90,45 @@ in
     prowlarr = {
       enable = true;
       settings-sync.enable-nixarr-apps = true;
+    };
+
+    # sync TRaSH guide profiles/custom formats into sonarr and radarr
+    recyclarr = {
+      enable = true;
+      configuration = {
+        sonarr.sonarr = {
+          base_url = "http://127.0.0.1:${toString cfg.sonarr.port}";
+          api_key = "!env_var SONARR_API_KEY";
+          quality_definition.type = "series";
+          quality_profiles = [
+            {
+              trash_id = "d1498e7d189fbe6c7110ceaabb7473e6"; # WEB-2160p
+              reset_unmatched_scores.enabled = true;
+            }
+          ];
+          custom_format_groups.add = [
+            { trash_id = "e3f37512790f00d0e89e54fe5e790d1c"; } # golden rule UHD
+            { trash_id = "74aff4168620ed49dcc67e92b2c2a5b4"; } # language profiles
+            { trash_id = "85fae4a2294965b75710ef2989c850eb"; } # HD/UHD streaming boost
+            { trash_id = "59c3af66780d08332fdc64e68297098f"; } # unwanted formats
+          ];
+        };
+        radarr.radarr = {
+          base_url = "http://127.0.0.1:${toString cfg.radarr.port}";
+          api_key = "!env_var RADARR_API_KEY";
+          quality_definition.type = "movie";
+          quality_profiles = [
+            {
+              trash_id = "fd161a61e3ab826d3a22d53f935696dd"; # Remux + WEB 2160p
+              reset_unmatched_scores.enabled = true;
+            }
+          ];
+          custom_format_groups.add = [
+            { trash_id = "ff204bbcecdd487d1cefcefdbf0c278d"; } # golden rule UHD
+            { trash_id = "a3ac6af01d78e4f21fcb75f601ac96df"; } # unwanted formats
+          ];
+        };
+      };
     };
 
     # only jellyfin and seerr are open on the LAN, the admin UIs are reached over tailscale
