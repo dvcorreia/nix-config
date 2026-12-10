@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    paths:
+      - "**"
+      - "!terraform/**"
+      - "!scripts/**"
+      - "!README.md"
+      - "!LICENSE"
+
+# reference: https://github.com/sagikazarmark/nix-config/blob/main/.github/workflows/system.yaml
+jobs:
+  check:
+    name: Check
+    runs-on: [self-hosted, nixos, x86_64-linux]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+
+      # checks every nixos host through the deploy-rs checks
+      - name: Check flake
+        run: nix flake check
+
+  # only rebuild hosts whose system derivation changed since the base commit
+  changes:
+    name: Detect changed hosts
+    runs-on: [self-hosted, nixos, x86_64-linux]
+    outputs:
+      hosts: ${{ steps.hosts.outputs.hosts }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          fetch-depth: 0
+
+      - name: Compare system derivations
+        id: hosts
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          base="git+file://$PWD?rev=$BASE"
+          hosts=$(nix eval --json .#lib.changedHosts \
+            --apply "f: f (builtins.getFlake \"$base\")")
+          echo "hosts=$hosts" >> "$GITHUB_OUTPUT"
+
+  # per-host status only; check already builds every nixos host via deploy-rs
+  linux:
+    name: Linux
+    needs: [check, changes]
+    if: join(fromJSON(needs.changes.outputs.hosts).nixos) != ''
+    runs-on: [self-hosted, nixos, x86_64-linux]
+
+    strategy:
+      fail-fast: false
+      matrix:
+        host: ${{ fromJSON(needs.changes.outputs.hosts).nixos }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+
+      - name: Build NixOS config
+        run: nix build .#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel
+
+  # check cannot build darwin on the linux runner, so it needs its own build
+  darwin:
+    name: Darwin
+    needs: [check, changes]
+    if: join(fromJSON(needs.changes.outputs.hosts).darwin) != ''
+    runs-on: macos-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        host: ${{ fromJSON(needs.changes.outputs.hosts).darwin }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+
+      - name: Set up Nix
+        uses: cachix/install-nix-action@e8dbd0c99268f4acbb432e443018da10b7ed9bdc # v27
+        with:
+          extra_nix_config: |
+            access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Cachix
+        uses: cachix/cachix-action@v16
+        with:
+          name: dvcorreia
+          authToken: "${{ secrets.CACHIX_AUTH_TOKEN }}"
+
+      # https://github.com/actions/runner-images/issues/2840#issuecomment-790492173
+      - name: Free up disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /opt/ghc
+          sudo rm -rf "/usr/local/share/boost"
+          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
+
+      - name: Build Darwin config
+        run: nix build .#darwinConfigurations.${{ matrix.host }}.config.system.build.toplevel
