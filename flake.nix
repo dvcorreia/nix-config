@@ -59,6 +59,16 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # https://www.cloudflare.com/ips
+    cloudflare-ips-v4 = {
+      url = "https://www.cloudflare.com/ips-v4";
+      flake = false;
+    };
+    cloudflare-ips-v6 = {
+      url = "https://www.cloudflare.com/ips-v6";
+      flake = false;
+    };
+
     vscode-server.url = "github:nix-community/nixos-vscode-server";
 
     dvcorreia-website.url = "github:dvcorreia/dvcorreia.com";
