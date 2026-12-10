@@ -217,6 +217,8 @@
 
       sshKeys = import ./secrets/ssh-keys.nix;
 
+      lib.changedHosts = import ./lib/changed-hosts.nix self;
+
       formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixfmt-tree);
 
       devShells = forAllSystems (
