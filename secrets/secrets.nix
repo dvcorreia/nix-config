@@ -34,23 +34,7 @@ in
     keys.proart-7950x
   ];
 
-  "pocket-id.age".publicKeys = [
-    dvcorreia
-    keys.sines
-  ];
-  "miniflux-oauth2-client-secret.age".publicKeys = [
-    dvcorreia
-    keys.sines
-  ];
-  "headscale-oidc.age".publicKeys = [
-    dvcorreia
-    keys.sines
-  ];
   "grafana-secret-key.age".publicKeys = [
-    dvcorreia
-    keys.sines
-  ];
-  "grafana-oauth2-client-secret.age".publicKeys = [
     dvcorreia
     keys.sines
   ];
