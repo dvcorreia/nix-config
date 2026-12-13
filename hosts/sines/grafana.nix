@@ -61,7 +61,7 @@ in
         name = "Garfo ID";
         icon = "signin"; # default
         allow_sign_up = true; # automatically  creates new user if a user successfully authenticates and doesn't already exists
-        auto_login = false; # automatically redirects users to the OAuth provider instead of showing the Grafana login page
+        auto_login = true; # automatically redirects users to the OAuth provider instead of showing the Grafana login page
         client_id = "grafana";
         client_secret = "$__file{/run/credentials/grafana.service/oauth2-client-secret}";
         scopes = "openid email profile";
