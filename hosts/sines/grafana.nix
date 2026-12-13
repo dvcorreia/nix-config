@@ -1,4 +1,9 @@
 { config, pkgs, ... }:
+let
+  inherit (config.services.grafana.settings) server;
+  idp = config.services.kanidm.server.settings.origin;
+  client = config.services.kanidm.provision.systems.oauth2.grafana;
+in
 {
   age.secrets.grafana-secret-key = {
     file = ../../secrets/grafana-secret-key.age;
@@ -6,10 +11,23 @@
     group = "grafana"; # does not expose config.services.grafana.group
   };
 
-  age.secrets.grafana-oauth2-client-secret = {
-    file = ../../secrets/grafana-oauth2-client-secret.age;
-    owner = "grafana";
-    group = "grafana";
+  services.kanidm.provision.systems.oauth2.grafana = {
+    displayName = "Grafana";
+    originUrl = "${server.root_url}login/generic_oauth";
+    originLanding = "${server.root_url}login/generic_oauth";
+    basicSecretFile = "/var/lib/kanidm-oauth2/grafana";
+    preferShortUsername = true;
+    scopeMaps.idm_all_persons = [
+      "openid"
+      "profile"
+      "email"
+    ];
+  };
+
+  systemd.services.grafana = {
+    wants = [ "kanidm.service" ];
+    after = [ "kanidm.service" ];
+    serviceConfig.LoadCredential = "oauth2-client-secret:${client.basicSecretFile}";
   };
 
   services.grafana = {
@@ -45,15 +63,15 @@
         allow_sign_up = true; # automatically  creates new user if a user successfully authenticates and doesn't already exists
         auto_login = false; # automatically redirects users to the OAuth provider instead of showing the Grafana login page
         client_id = "grafana";
-        client_secret = "$__file{${config.age.secrets.grafana-oauth2-client-secret.path}}";
-        scopes = "openid email profile groups";
-        auth_url = "${config.services.pocket-id.settings.APP_URL}/authorize";
-        token_url = "${config.services.pocket-id.settings.APP_URL}/api/oidc/token";
-        api_url = "${config.services.pocket-id.settings.APP_URL}/api/oidc/userinfo";
+        client_secret = "$__file{/run/credentials/grafana.service/oauth2-client-secret}";
+        scopes = "openid email profile";
+        auth_url = "${idp}/ui/oauth2";
+        token_url = "${idp}/oauth2/token";
+        api_url = "${idp}/oauth2/openid/grafana/userinfo";
         use_pkce = true;
         email_attribute_name = "email:primary"; # default
         allow_assign_grafana_admin = false; # default
-        role_attribute_path = "contains(groups[*], 'admin') && 'Editor' || 'Viewer'";
+        role_attribute_path = "preferred_username == 'dvcorreia' && 'Editor' || 'Viewer'";
       };
     };
 
