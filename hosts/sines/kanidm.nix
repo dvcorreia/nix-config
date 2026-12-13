@@ -39,9 +39,9 @@ in
       enable = true;
 
       persons = {
-        dvcorreia = {
+        diogo = {
           displayName = "Diogo Correia";
-          mailAddresses = [ "dv_correia@hotmail.com" ];
+          mailAddresses = [ "diogo@dvcorreia.com" ];
         };
         sara = {
           displayName = "Sara";

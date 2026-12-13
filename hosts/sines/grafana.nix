@@ -71,7 +71,7 @@ in
         use_pkce = true;
         email_attribute_name = "email:primary"; # default
         allow_assign_grafana_admin = false; # default
-        role_attribute_path = "preferred_username == 'dvcorreia' && 'Editor' || 'Viewer'";
+        role_attribute_path = "preferred_username == 'diogo' && 'Editor' || 'Viewer'";
       };
     };
 

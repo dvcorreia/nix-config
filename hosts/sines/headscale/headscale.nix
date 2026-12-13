@@ -81,7 +81,7 @@ in
         client_secret_path = "/run/credentials/headscale.service/oidc-client-secret";
         pkce.enabled = true;
         allowed_users = [
-          "dv_correia@hotmail.com"
+          "diogo@dvcorreia.com"
           "sarasantosclara@gmail.com"
         ];
       };
