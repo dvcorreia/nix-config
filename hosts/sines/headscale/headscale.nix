@@ -9,6 +9,8 @@ let
   domain = "headscale.dvcorreia.com";
   tailnetDomain = "dvcorreia.loc";
 
+  client = config.services.kanidm.provision.systems.oauth2.headscale;
+
   inherit (inputs.self.nixosConfigurations) nas;
   nasTailnetIp = "100.64.0.12"; # `tailscale ip -4` on nas
 
@@ -32,10 +34,23 @@ let
     ++ map record (lib.filter (name: nas.config.nixarr.${name}.enable) arrServices);
 in
 {
-  age.secrets.headscale-oidc = {
-    file = ../../../secrets/headscale-oidc.age;
-    owner = config.services.headscale.user;
-    group = config.services.headscale.group;
+  services.kanidm.provision.systems.oauth2.headscale = {
+    displayName = "Headscale";
+    originUrl = "https://${domain}/oidc/callback";
+    originLanding = "https://${domain}";
+    basicSecretFile = "/var/lib/kanidm-oauth2/headscale";
+    preferShortUsername = true;
+    scopeMaps.idm_all_persons = [
+      "openid"
+      "profile"
+      "email"
+    ];
+  };
+
+  systemd.services.headscale = {
+    wants = [ "kanidm.service" ];
+    after = [ "kanidm.service" ];
+    serviceConfig.LoadCredential = "oidc-client-secret:${client.basicSecretFile}";
   };
 
   environment.systemPackages = with pkgs; [ headscale ];
@@ -61,12 +76,12 @@ in
         ];
       };
       oidc = {
-        issuer = "https://id.dvcorreia.com";
+        issuer = "${config.services.kanidm.server.settings.origin}/oauth2/openid/headscale";
         client_id = "headscale";
-        client_secret_path = config.age.secrets.headscale-oidc.path;
+        client_secret_path = "/run/credentials/headscale.service/oidc-client-secret";
         pkce.enabled = true;
         allowed_users = [
-          "dv_correia@hotmail.com"
+          "diogo@dvcorreia.com"
           "sarasantosclara@gmail.com"
         ];
       };
