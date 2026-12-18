@@ -105,6 +105,10 @@ in
               trash_id = "dfa5eaae7894077ad6449169b6eb03e0"; # WEB-2160p (Alternative)
               reset_unmatched_scores.enabled = true;
             }
+            {
+              trash_id = "20e0fc959f1f1704bed501f23bdae76f"; # [Anime] Remux-1080p
+              reset_unmatched_scores.enabled = true;
+            }
           ];
         };
         radarr.radarr = {
