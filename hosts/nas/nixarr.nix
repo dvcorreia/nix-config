@@ -102,15 +102,13 @@ in
           quality_definition.type = "series";
           quality_profiles = [
             {
-              trash_id = "d1498e7d189fbe6c7110ceaabb7473e6"; # WEB-2160p
+              trash_id = "dfa5eaae7894077ad6449169b6eb03e0"; # WEB-2160p (Alternative)
               reset_unmatched_scores.enabled = true;
             }
-          ];
-          custom_format_groups.add = [
-            { trash_id = "e3f37512790f00d0e89e54fe5e790d1c"; } # golden rule UHD
-            { trash_id = "74aff4168620ed49dcc67e92b2c2a5b4"; } # language profiles
-            { trash_id = "85fae4a2294965b75710ef2989c850eb"; } # HD/UHD streaming boost
-            { trash_id = "59c3af66780d08332fdc64e68297098f"; } # unwanted formats
+            {
+              trash_id = "20e0fc959f1f1704bed501f23bdae76f"; # [Anime] Remux-1080p
+              reset_unmatched_scores.enabled = true;
+            }
           ];
         };
         radarr.radarr = {
@@ -119,13 +117,9 @@ in
           quality_definition.type = "movie";
           quality_profiles = [
             {
-              trash_id = "fd161a61e3ab826d3a22d53f935696dd"; # Remux + WEB 2160p
+              trash_id = "dd3cd75deb9645bae838d1c5da6388d5"; # Remux 2160p (Alternative)
               reset_unmatched_scores.enabled = true;
             }
-          ];
-          custom_format_groups.add = [
-            { trash_id = "ff204bbcecdd487d1cefcefdbf0c278d"; } # golden rule UHD
-            { trash_id = "a3ac6af01d78e4f21fcb75f601ac96df"; } # unwanted formats
           ];
         };
       };
