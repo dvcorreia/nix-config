@@ -102,7 +102,7 @@ in
           quality_definition.type = "series";
           quality_profiles = [
             {
-              trash_id = "d1498e7d189fbe6c7110ceaabb7473e6"; # WEB-2160p
+              trash_id = "dfa5eaae7894077ad6449169b6eb03e0"; # WEB-2160p (Alternative)
               reset_unmatched_scores.enabled = true;
             }
           ];
@@ -113,7 +113,7 @@ in
           quality_definition.type = "movie";
           quality_profiles = [
             {
-              trash_id = "fd161a61e3ab826d3a22d53f935696dd"; # Remux + WEB 2160p
+              trash_id = "dd3cd75deb9645bae838d1c5da6388d5"; # Remux 2160p (Alternative)
               reset_unmatched_scores.enabled = true;
             }
           ];
