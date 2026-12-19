@@ -115,6 +115,18 @@ Builds are offloaded from the Mac to `proart-7950x` (which emulates
 `aarch64-linux` via `boot.binfmt`), falling back to the Mac's local
 `nix.linux-builder`. The Pi itself should never build anything.
 
+### Git hosting (sines)
+
+Forgejo lives at `https://code.dvcorreia.com`, only reachable from the tailnet
+and signed in through Kanidm. Repositories that are public in Forgejo are
+published read-only at `https://git.dvcorreia.com` by cgit, private ones stay
+hidden.
+
+```bash
+git clone ssh://forgejo@git.dvcorreia.com/diogo/myrepo.git # push access
+git clone https://git.dvcorreia.com/myrepo.git             # anonymous, read-only
+```
+
 ## References
 
 A set of other configurations that have inspired me:
