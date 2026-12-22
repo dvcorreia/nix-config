@@ -16,6 +16,7 @@
     ./prometheus.nix
     ./grafana.nix
     ./miniflux.nix
+    ./atproto/pds.nix
     ./headscale
     ../../modules/nix.nix
     inputs.agenix.nixosModules.default

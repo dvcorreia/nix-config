@@ -26,6 +26,11 @@ locals {
         proxied     = true
         description = "Open WebUI"
       }
+      "pds.at" = {
+        proxied     = false
+        ttl         = 3600
+        description = "AT Protocol personal data server"
+      }
       mail = {
         proxied     = false
         ttl         = 3600
@@ -48,6 +53,15 @@ module "dvcorreia_com_dns" {
   ipv4       = hcloud_primary_ip.sines_primary_ip.ip_address
   ipv6       = hcloud_server.sines.ipv6_address
   subdomains = local.dvcorreia_com.subdomains
+}
+
+resource "cloudflare_dns_record" "dvcorreia_com_atproto" {
+  zone_id = data.cloudflare_zone.dvcorreia_com.id
+  name    = "_atproto.dvcorreia.com"
+  content = "did=did:plc:p6fazpdgpin4ufbw4hh7zl34"
+  type    = "TXT"
+  ttl     = 3600
+  comment = "AT Protocol handle verification"
 }
 
 resource "cloudflare_dns_record" "dvcorreia_com_mx" {
