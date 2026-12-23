@@ -20,6 +20,15 @@
     inputs.disko.nixosModules.disko
   ];
 
+  nix.gc = {
+    automatic = true;
+    options = "--delete-older-than 90d";
+  };
+  nix.settings = {
+    min-free = 20 * 1024 * 1024 * 1024; # 20 GiB
+    max-free = 50 * 1024 * 1024 * 1024; # 50 GiB
+  };
+
   boot.loader = {
     systemd-boot.enable = true;
     efi.canTouchEfiVariables = true;

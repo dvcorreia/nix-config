@@ -43,9 +43,9 @@ in
 
     (lib.optionalAttrs (!isDarwin) {
       gc = {
-        automatic = true;
-        options = "--delete-older-than 14d";
-        dates = "weekly";
+        automatic = lib.mkDefault true;
+        options = lib.mkDefault "--delete-older-than 14d";
+        dates = lib.mkDefault "weekly";
       };
     })
 
