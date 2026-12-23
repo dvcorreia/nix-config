@@ -34,6 +34,10 @@ in
     keys.proart-7950x
   ];
 
+  "bluesky-pds.age".publicKeys = [
+    dvcorreia
+    keys.sines
+  ];
   "grafana-secret-key.age".publicKeys = [
     dvcorreia
     keys.sines
