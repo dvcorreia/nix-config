@@ -40,6 +40,15 @@
     };
   };
 
+  # CI results have no gc roots, so a periodic gc throws away every other
+  # host's closure and the next run fetches and builds it all again. Collect
+  # only when the disk fills up instead.
+  nix.gc.automatic = lib.mkForce false;
+  nix.settings = {
+    min-free = 100 * 1024 * 1024 * 1024; # 100 GiB
+    max-free = 300 * 1024 * 1024 * 1024; # 300 GiB
+  };
+
   # The runner multiplexes its long-poll on a single long-lived connection.
   # When that flow dies silently, the runner retries the dead connection for
   # ~1.5h before exiting, so restart it as soon as a connect error appears.
