@@ -7,7 +7,7 @@
 
 let
   port = 8080;
-  cache = "homelab";
+  cache = "nix-config";
 
   tailnetDomain =
     inputs.self.nixosConfigurations.sines.config.services.headscale.settings.dns.base_domain;

@@ -26,12 +26,12 @@ in
         substituters = [
           "https://nix-community.cachix.org"
           # attic on proart-7950x, only reachable over tailscale
-          "http://proart-7950x.dvcorreia.loc:8080/homelab"
+          "http://proart-7950x.dvcorreia.loc:8080/nix-config"
         ];
 
         trusted-public-keys = [
           "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-          "homelab:KsokUFN87f3HNOiVbXUVPJsQsaTPPs392zZnt7DOFh0="
+          "nix-config:GlBOQuU2bna9sPdyQM9BgcxOa+HD0576iK03FEy6Mao="
         ];
 
         # keep going when proart-7950x is off or tailscale is down
