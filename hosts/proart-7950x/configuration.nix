@@ -11,6 +11,7 @@
     ./disko.nix
     # ./work.nix  # disabled: troubleshooting kernel panics with virtualbox modules
     ./github-runners.nix
+    ./attic.nix
     ./tailscale.nix
     ./prometheus.nix
     ./nut.nix

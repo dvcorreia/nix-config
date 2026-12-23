@@ -40,6 +40,15 @@
     };
   };
 
+  # CI results have no gc roots, so a periodic gc throws away every other
+  # host's closure and the next run fetches and builds it all again. Collect
+  # only when the disk fills up instead.
+  nix.gc.automatic = lib.mkForce false;
+  nix.settings = {
+    min-free = 100 * 1024 * 1024 * 1024; # 100 GiB
+    max-free = 300 * 1024 * 1024 * 1024; # 300 GiB
+  };
+
   # The runner multiplexes its long-poll on a single long-lived connection.
   # When that flow dies silently, the runner retries the dead connection for
   # ~1.5h before exiting, so restart it as soon as a connect error appears.
@@ -47,9 +56,14 @@
   # and https://github.com/actions/runner/issues/4820, remove once fixed.
   systemd.services.github-runner-dvcorreia-nix-config-watchdog = {
     description = "Restart GitHub runner when its long-poll connection is stuck";
+    path = [ pkgs.procps ];
     serviceConfig.Type = "oneshot";
     script = ''
       svc=github-runner-dvcorreia-nix-config.service
+      # connect errors also show up mid-job, where a restart kills the job
+      if pgrep -f Runner.Worker > /dev/null; then
+        exit 0
+      fi
       if systemctl is-active --quiet "$svc" \
         && journalctl -u "$svc" -q -g "Runner connect error" \
           --since "$(systemctl show -P ActiveEnterTimestamp "$svc")"; then
