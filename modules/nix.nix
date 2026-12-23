@@ -25,11 +25,18 @@ in
 
         substituters = [
           "https://nix-community.cachix.org"
+          # attic on proart-7950x, only reachable over tailscale
+          "http://proart-7950x.dvcorreia.loc:8080/homelab"
         ];
 
         trusted-public-keys = [
           "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+          "homelab:KsokUFN87f3HNOiVbXUVPJsQsaTPPs392zZnt7DOFh0="
         ];
+
+        # keep going when proart-7950x is off or tailscale is down
+        connect-timeout = 5;
+        fallback = true;
 
         warn-dirty = false;
       };
