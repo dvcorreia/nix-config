@@ -47,9 +47,14 @@
   # and https://github.com/actions/runner/issues/4820, remove once fixed.
   systemd.services.github-runner-dvcorreia-nix-config-watchdog = {
     description = "Restart GitHub runner when its long-poll connection is stuck";
+    path = [ pkgs.procps ];
     serviceConfig.Type = "oneshot";
     script = ''
       svc=github-runner-dvcorreia-nix-config.service
+      # connect errors also show up mid-job, where a restart kills the job
+      if pgrep -f Runner.Worker > /dev/null; then
+        exit 0
+      fi
       if systemctl is-active --quiet "$svc" \
         && journalctl -u "$svc" -q -g "Runner connect error" \
           --since "$(systemctl show -P ActiveEnterTimestamp "$svc")"; then
