@@ -50,5 +50,9 @@ in
     dvcorreia
     keys.proart-7950x
   ];
+  "atticd-env.age".publicKeys = [
+    dvcorreia
+    keys.proart-7950x
+  ];
 
 }
