@@ -7,10 +7,10 @@
 
 let
   port = 8080;
-  cache = "nix-config";
 
   tailnetDomain =
     inputs.self.nixosConfigurations.sines.config.services.headscale.settings.dns.base_domain;
+
   localEndpoint = "127.0.0.1:${toString port}";
   tailnetEndpoint = "${config.networking.hostName}.${tailnetDomain}:${toString port}";
 in
@@ -26,12 +26,14 @@ in
     environmentFile = config.age.secrets.atticd-env.path;
     settings = {
       listen = "[::]:${toString port}";
+
       # api-endpoint is left unset on purpose: clients upload to it instead of
       # the endpoint they logged in to, which would tie local pushes to tailscale
       allowed-hosts = [
         localEndpoint
         tailnetEndpoint
       ];
+
       garbage-collection.default-retention-period = "3 months";
     };
   };
@@ -40,8 +42,8 @@ in
   # skipping what cache.nixos.org already has
   services.attic-watch-store = {
     enable = true;
+    cache = "nix-config";
     endpoint = "http://${localEndpoint}";
-    inherit cache;
     tokenFile = config.age.secrets.attic-watch-store-token.path;
   };
 

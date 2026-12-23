@@ -1,3 +1,5 @@
+# ref: https://github.com/Mic92/nixbot/blob/main/examples/attic-watch-store.nix
+
 {
   config,
   lib,
@@ -20,7 +22,7 @@ in
 
     cache = lib.mkOption {
       type = lib.types.str;
-      example = "homelab";
+      example = "nix-config";
       description = "Name of the cache to push to, it has to exist already.";
     };
 
@@ -31,7 +33,6 @@ in
     };
   };
 
-  # follows https://github.com/Mic92/nixbot/blob/main/examples/attic-watch-store.nix
   config = lib.mkIf cfg.enable {
     systemd.services.attic-watch-store = {
       description = "Push new store paths to the attic binary cache";
@@ -52,7 +53,6 @@ in
         RestartSec = 30;
       };
 
-      # no xtrace, it would print the token to the journal
       script = ''
         set -eu -o pipefail
         attic login default ${cfg.endpoint} "$(< "$CREDENTIALS_DIRECTORY/token")"

@@ -25,8 +25,7 @@ in
 
         substituters = [
           "https://nix-community.cachix.org"
-          # attic on proart-7950x, only reachable over tailscale
-          "http://proart-7950x.dvcorreia.loc:8080/nix-config"
+          "http://proart-7950x.dvcorreia.loc:8080/nix-config" # reachable over tailscale
         ];
 
         trusted-public-keys = [
