@@ -54,5 +54,9 @@ in
     dvcorreia
     keys.proart-7950x
   ];
+  "attic-watch-store-token.age".publicKeys = [
+    dvcorreia
+    keys.proart-7950x
+  ];
 
 }
