@@ -138,6 +138,7 @@ in
       "kicad"
       "docker-desktop"
       "signal"
+      "claude"
     ];
   };
 
