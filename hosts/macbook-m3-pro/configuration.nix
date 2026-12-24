@@ -82,7 +82,7 @@ in
     "/Applications/NetNewsWire.app"
     "/Applications/Spotify.app"
     "/Applications/Telegram.app"
-    "/Applications/Discord.app"
+    "/Applications/FluffyChat.app" # installed manually
   ];
 
   nix-homebrew =
@@ -128,7 +128,6 @@ in
       "transmission"
       "vlc"
       "stremio"
-      "discord"
       "rectangle"
       "spotify"
       "stats"
