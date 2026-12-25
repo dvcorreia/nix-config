@@ -139,6 +139,7 @@ in
       "docker-desktop"
       "signal"
       "claude"
+      "claude-code@latest"
     ];
   };
 
