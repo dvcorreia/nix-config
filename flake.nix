@@ -96,7 +96,15 @@
       forAllSystems = nixpkgs.lib.genAttrs supportedSystems;
     in
     {
-      packages = forAllSystems (system: import ./pkgs nixpkgs.legacyPackages.${system});
+      packages = forAllSystems (
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+        in
+        nixpkgs.lib.filterAttrs (_: pkg: nixpkgs.lib.meta.availableOn pkgs.stdenv.hostPlatform pkg) (
+          import ./pkgs pkgs
+        )
+      );
 
       overlays = {
         packages = final: _prev: import ./pkgs final.pkgs;

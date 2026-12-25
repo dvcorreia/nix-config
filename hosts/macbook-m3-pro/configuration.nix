@@ -58,6 +58,7 @@ in
 
   nixpkgs = {
     overlays = [
+      inputs.self.overlays.packages
       inputs.self.overlays.unstable-packages
       inputs.self.overlays.patches
     ];
@@ -149,6 +150,7 @@ in
     tailscale
     ghostty-bin.terminfo # for the 'xterm-ghostty': unknown terminal type
     gh
+    onlook # built from source, see pkgs/onlook.nix
   ];
 
   nix = {
