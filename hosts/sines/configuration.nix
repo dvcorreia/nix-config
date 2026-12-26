@@ -12,6 +12,7 @@
     ./acme.nix
     ./mailserver.nix
     ./websites
+    ./git
     ./kanidm.nix
     ./prometheus.nix
     ./grafana.nix
