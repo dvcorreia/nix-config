@@ -56,7 +56,10 @@ let
   };
 in
 {
-  imports = [ inputs.nixarr.nixosModules.default ];
+  imports = [
+    inputs.nixarr.nixosModules.default
+    inputs.self.nixosModules.nixarr-bazarr-language-profile
+  ];
 
   nixarr = {
     enable = true;
@@ -84,6 +87,13 @@ in
       settings-sync = {
         sonarr.enable = true;
         radarr.enable = true;
+        language-profile = {
+          enable = true;
+          languages = [
+            "en"
+            "pt"
+          ];
+        };
       };
     };
 
