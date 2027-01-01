@@ -189,11 +189,11 @@
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1798243827,
-        "narHash": "sha256-3j6tU4BQzyU1ohAbL2xFt/vCBwVQAQZx/cksMUDmF4k=",
+        "lastModified": 1798814442,
+        "narHash": "sha256-lC/VmKU8ksi7PNxFT9TrjfENrNvUaCWSO6b8UNOPQ5E=",
         "owner": "dvcorreia",
         "repo": "dvcorreia.com",
-        "rev": "1aa3b96dec4f09e0b6a6a224f63f1d927ec9d33b",
+        "rev": "34074396ae51d3480df978e648b5bdf985821174",
         "type": "github"
       },
       "original": {
